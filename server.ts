@@ -103,34 +103,35 @@ app.post("/api/contributions", (req, res) => {
   const newContrib = req.body;
   db.contributions.unshift(newContrib);
   
-  // Update Chama balance
-  db.chamaInfo.totalBalance += newContrib.amount;
-  if (newContrib.method === 'M-Pesa') {
-    db.chamaInfo.mpesaBalance += newContrib.amount;
-  } else if (newContrib.method === 'Bank Transfer') {
-    db.chamaInfo.bankBalance += newContrib.amount;
-  }
-
-  // Update member total
-  db.members = db.members.map((m: any) => {
-    if (m.id === newContrib.memberId) {
-      return { ...m, totalContributed: (m.totalContributed || 0) + newContrib.amount };
+  // Update Chama balance only for verified contributions.
+  let newTx: any = null;
+  if (newContrib.status === 'Verified') {
+    db.chamaInfo.totalBalance += newContrib.amount;
+    if (newContrib.method === 'M-Pesa') {
+      db.chamaInfo.mpesaBalance += newContrib.amount;
+    } else if (newContrib.method === 'Bank Transfer') {
+      db.chamaInfo.bankBalance += newContrib.amount;
     }
-    return m;
-  });
 
-  // Add transaction
-  const newTx = {
-    id: `t-${Date.now()}`,
-    type: 'Contribution',
-    amount: newContrib.amount,
-    date: newContrib.date,
-    description: `Monthly contribution for ${newContrib.month} by ${newContrib.memberName}`,
-    memberName: newContrib.memberName,
-    reference: newContrib.reference,
-    category: 'Inflow'
-  };
-  db.transactions.unshift(newTx);
+    db.members = db.members.map((m: any) => {
+      if (m.id === newContrib.memberId) {
+        return { ...m, totalContributed: (m.totalContributed || 0) + newContrib.amount };
+      }
+      return m;
+    });
+
+    newTx = {
+      id: `t-${Date.now()}`,
+      type: 'Contribution',
+      amount: newContrib.amount,
+      date: newContrib.date,
+      description: `Monthly contribution for ${newContrib.month} by ${newContrib.memberName}`,
+      memberName: newContrib.memberName,
+      reference: newContrib.reference,
+      category: 'Inflow'
+    };
+    db.transactions.unshift(newTx);
+  }
 
   saveDb(db);
   res.json({ success: true, contribution: newContrib, transaction: newTx, chamaInfo: db.chamaInfo });

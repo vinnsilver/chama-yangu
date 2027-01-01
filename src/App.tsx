@@ -178,27 +178,31 @@ export default function App() {
 
   const handleAddContribution = async (newContrib: Contribution) => {
     setContributions(prev => [newContrib, ...prev]);
-    
-    // Update Chama balance & member total
-    setChamaInfo(prev => ({
-      ...prev,
-      totalBalance: prev.totalBalance + newContrib.amount,
-      mpesaBalance: newContrib.method === 'M-Pesa' ? prev.mpesaBalance + newContrib.amount : prev.mpesaBalance,
-      bankBalance: newContrib.method === 'Bank Transfer' ? prev.bankBalance + newContrib.amount : prev.bankBalance,
-    }));
 
-    setMembers(prev => prev.map(m => {
-      if (m.id === newContrib.memberId) {
-        return { ...m, totalContributed: (m.totalContributed || 0) + newContrib.amount };
+    const isVerified = newContrib.status === 'Verified';
+
+    // Pending bank/cash payments must be verified before balances change.
+    if (isVerified) {
+      setChamaInfo(prev => ({
+        ...prev,
+        totalBalance: prev.totalBalance + newContrib.amount,
+        mpesaBalance: newContrib.method === 'M-Pesa' ? prev.mpesaBalance + newContrib.amount : prev.mpesaBalance,
+        bankBalance: newContrib.method === 'Bank Transfer' ? prev.bankBalance + newContrib.amount : prev.bankBalance,
+      }));
+
+      setMembers(prev => prev.map(m => {
+        if (m.id === newContrib.memberId) {
+          return { ...m, totalContributed: (m.totalContributed || 0) + newContrib.amount };
+        }
+        return m;
+      }));
+
+      if (currentUser && currentUser.id === newContrib.memberId) {
+        setCurrentUser(prev => prev ? { ...prev, totalContributed: (prev.totalContributed || 0) + newContrib.amount } : null);
       }
-      return m;
-    }));
-
-    if (currentUser && currentUser.id === newContrib.memberId) {
-      setCurrentUser(prev => prev ? { ...prev, totalContributed: (prev.totalContributed || 0) + newContrib.amount } : null);
     }
 
-    // Add transaction record
+    // Add transaction record only after verification.
     const newTx: Transaction = {
       id: `t-${Date.now()}`,
       type: 'Contribution',
@@ -209,16 +213,20 @@ export default function App() {
       reference: newContrib.reference,
       category: 'Inflow'
     };
-    setTransactions(prev => [newTx, ...prev]);
+    if (isVerified) {
+      setTransactions(prev => [newTx, ...prev]);
+    }
 
     // Add notification
     const newNotification: NotificationItem = {
       id: `n-${Date.now()}`,
-      title: 'Contribution Verified & Receipt Issued',
-      message: `KES ${newContrib.amount.toLocaleString()} for ${newContrib.month} contributed by ${newContrib.memberName}.`,
+      title: isVerified ? 'Contribution Verified & Receipt Issued' : 'Payment Submitted for Verification',
+      message: isVerified
+        ? `KES ${newContrib.amount.toLocaleString()} for ${newContrib.month} contributed by ${newContrib.memberName}.`
+        : `KES ${newContrib.amount.toLocaleString()} bank/cash contribution for ${newContrib.month} submitted by ${newContrib.memberName}. Reference: ${newContrib.reference}.`,
       date: newContrib.date,
       read: false,
-      type: 'success'
+      type: isVerified ? 'success' : 'warning'
     };
     setNotifications(prev => [newNotification, ...prev]);
 

@@ -110,13 +110,13 @@ export const ContributionReceiptModal: React.FC<ContributionReceiptModalProps> =
         </div>
 
         {/* Verification Badge */}
-        <div className="bg-emerald-50 px-6 py-2.5 border-b border-emerald-100 flex items-center justify-between">
-          <div className="flex items-center space-x-2 text-emerald-800 font-semibold text-xs">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span>MALIPO YAMETHIBITISHWA (PAYMENT VERIFIED & RECORDED)</span>
+        <div className={`${contribution.status === 'Verified' ? 'bg-emerald-50 border-emerald-100' : 'bg-amber-50 border-amber-100'} px-6 py-2.5 border-b flex items-center justify-between`}>
+          <div className={`flex items-center space-x-2 ${contribution.status === 'Verified' ? 'text-emerald-800' : 'text-amber-800'} font-semibold text-xs`}>
+            <CheckCircle2 className={`w-4 h-4 ${contribution.status === 'Verified' ? 'text-emerald-600' : 'text-amber-600'}`} />
+            <span>{contribution.status === 'Verified' ? 'MALIPO YAMETHIBITISHWA (PAYMENT VERIFIED & RECORDED)' : 'MALIPO YAMESUBIRI UKAGUZI (PENDING VERIFICATION)'}</span>
           </div>
-          <span className="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
-            Verified
+          <span className={`${contribution.status === 'Verified' ? 'bg-emerald-600' : 'bg-amber-600'} text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider`}>
+            {contribution.status}
           </span>
         </div>
 

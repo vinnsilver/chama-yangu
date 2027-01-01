@@ -59,7 +59,7 @@ export const ContributionModal: React.FC<ContributionModalProps> = ({
       setSelectedMemberId(defaultId);
       const member = members.find(m => m.id === defaultId);
       setPhone(member?.phone || '+254 700 000 000');
-      setReference(`MPX${Math.floor(1000000 + Math.random() * 9000000)}`);
+      setReference('');
       setAmount(String(chamaInfo.monthlyContributionAmount || 5000));
       setMonth(formatCycle());
       setIsProcessing(false);
@@ -101,6 +101,14 @@ export const ContributionModal: React.FC<ContributionModalProps> = ({
     setPaymentError('');
 
     let paidReference = reference.trim() || `MPX${Math.floor(1000000 + Math.random() * 9000000)}`;
+
+    if (method !== 'M-Pesa' && !reference.trim()) {
+      setPaymentError(method === 'Bank Transfer'
+        ? 'Enter the actual bank transfer or slip reference.'
+        : 'Enter the actual cash deposit receipt number.');
+      setIsProcessing(false);
+      return;
+    }
 
     if (method === 'M-Pesa') {
       try {
@@ -145,7 +153,7 @@ export const ContributionModal: React.FC<ContributionModalProps> = ({
       month,
       date: new Date().toISOString().split('T')[0],
       method,
-      status: 'Verified',
+      status: method === 'M-Pesa' ? 'Verified' : 'Pending',
       reference: paidReference
     };
 
@@ -366,21 +374,43 @@ export const ContributionModal: React.FC<ContributionModalProps> = ({
                 A prompt will appear on phone <strong>{maskPhoneNumber(phone)}</strong> to enter M-Pesa PIN.
               </p>
             </div>
-          ) : (
+          ) : method === 'Bank Transfer' ? (
             <div className="p-3.5 bg-blue-50/70 rounded-2xl border border-blue-100 space-y-1 text-xs text-blue-900">
               <div className="flex items-center space-x-1.5 font-bold">
                 <Building2 className="w-4 h-4 text-blue-600" />
                 <span>Equity Bank Chama Account</span>
               </div>
-              <p className="text-slate-600">Acc: <strong>0110882910291</strong> • Branch: Nairobi Supreme</p>
+              <p className="text-slate-600">Account name: <strong>Chama Yangu</strong></p>
+              <p className="text-slate-600">Account number: <strong>0110882910291</strong> • Branch: Nairobi Supreme</p>
+              <p className="text-slate-600">Use your name or member number as the bank transfer narration.</p>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mt-1.5 mb-1">Bank Slip Ref / Code</label>
+                <label className="block text-[11px] font-semibold text-slate-600 mt-1.5 mb-1">Bank Transfer / Slip Reference *</label>
                 <input
                   type="text"
+                  required
                   value={reference}
                   onChange={(e) => setReference(e.target.value)}
                   className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono"
-                  placeholder="EQB-9921024"
+                  placeholder="Enter actual bank reference"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="p-3.5 bg-amber-50/70 rounded-2xl border border-amber-100 space-y-1 text-xs text-amber-900">
+              <div className="flex items-center space-x-1.5 font-bold">
+                <Building2 className="w-4 h-4 text-amber-600" />
+                <span>Cash Deposit Submission</span>
+              </div>
+              <p className="text-slate-600">Deposit the contribution to the authorized treasurer and keep the signed receipt.</p>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mt-1.5 mb-1">Cash Receipt / Slip Number *</label>
+                <input
+                  type="text"
+                  required
+                  value={reference}
+                  onChange={(e) => setReference(e.target.value)}
+                  className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono"
+                  placeholder="Enter receipt number"
                 />
               </div>
             </div>
