@@ -16,7 +16,6 @@ import { Contributions } from './components/Contributions';
 import { Loans } from './components/Loans';
 import { Transactions } from './components/Transactions';
 import { Reports } from './components/Reports';
-import { AdminBackend } from './components/AdminBackend';
 import { LoginModal } from './components/LoginModal';
 import { ContributionModal } from './components/ContributionModal';
 import { ContributionReceiptModal } from './components/ContributionReceiptModal';
@@ -420,17 +419,6 @@ export default function App() {
                 contributions={contributions}
                 loans={loans}
                 transactions={transactions}
-              />
-            )}
-
-            {currentTab === 'admin-backend' && (
-              <AdminBackend
-                chamaInfo={chamaInfo}
-                members={members}
-                contributions={contributions}
-                loans={loans}
-                transactions={transactions}
-                currentUser={currentUser}
               />
             )}
           </>

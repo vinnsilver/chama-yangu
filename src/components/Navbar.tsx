@@ -14,7 +14,6 @@ import {
   ShieldCheck,
   Building2,
   ChevronDown,
-  Server,
   ArrowLeft,
   CheckCheck
 } from 'lucide-react';
@@ -76,7 +75,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'loans', label: 'Loans', icon: CreditCard },
     { id: 'transactions', label: 'Transactions', icon: FileText },
     { id: 'reports', label: 'Reports', icon: BarChart3 },
-    { id: 'admin-backend', label: 'Admin Backend', icon: Server },
   ];
 
   return (

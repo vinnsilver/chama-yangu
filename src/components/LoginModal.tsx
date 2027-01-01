@@ -71,6 +71,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       return;
     }
 
+    const hasLetter = /[A-Za-z]/.test(regPassword);
+    const hasNumber = /[0-9]/.test(regPassword);
+    if (!hasLetter || !hasNumber) {
+      setError('Password must contain at least one letter and one number.');
+      return;
+    }
+
     // Check if phone or email already exists
     const existing = members.find(m => m.phone === regPhone || m.email.toLowerCase() === regEmail.toLowerCase());
     if (existing) {
@@ -267,12 +274,16 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     <input
                       type="password"
                       required
+                      minLength={8}
+                      pattern="^(?=.*[A-Za-z])(?=.*[0-9]).+$"
+                      title="Password must contain letters and numbers"
                       placeholder="••••••••"
                       value={regPassword}
                       onChange={(e) => setRegPassword(e.target.value)}
                       className="w-full pl-8 pr-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
                     />
                   </div>
+                  <p className="mt-1 text-[10px] text-slate-500">Use 8+ characters with at least one letter and one number.</p>
                 </div>
               </div>
 
