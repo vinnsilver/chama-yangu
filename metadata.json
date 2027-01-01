@@ -1,0 +1,6 @@
+{
+  "name": "Chama Yangu",
+  "description": "A modern Chama investment and savings platform for tracking contributions, members, loans, and financial reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
